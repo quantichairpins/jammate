@@ -4,7 +4,7 @@ const notes=['C','C♯','D','E♭','E','F','F♯','G','A♭','A','B♭','B'];
 const flats=['C','D♭','D','E♭','E','F','G♭','G','A♭','A','B♭','B'];
 const sharps=['C','C♯','D','D♯','E','F','F♯','G','G♯','A','A♯','B'];
 const pc=n=>((n%12)+12)%12;
-const state={key:0,mode:'major',bpm:100,style:'rock',preset:'pop',progression:[],playing:false,master:.78,tracks:{piano:{on:true,vol:.60},guitar:{on:true,vol:.48},bass:{on:true,vol:.74},drums:{on:true,vol:.68}}};
+const state={key:0,mode:'major',bpm:100,genre:'rock',style:'rock',variant:'classic',preset:'pop',progression:[],playing:false,master:.78,tracks:{piano:{on:true,vol:.60},guitar:{on:true,vol:.48},bass:{on:true,vol:.74},drums:{on:true,vol:.68}}};
 const quality={ '':[0,4,7],m:[0,3,7],7:[0,4,7,10],maj7:[0,4,7,11],m7:[0,3,7,10],dim:[0,3,6],dim7:[0,3,6,9],m7b5:[0,3,6,10],sus2:[0,2,7],sus4:[0,5,7],aug:[0,4,8],6:[0,4,7,9],m6:[0,3,7,9],9:[0,4,7,10,14],m9:[0,3,7,10,14],add9:[0,4,7,14],5:[0,7]};
 const qualityNames={'':'major',m:'minor',7:'dominant 7',maj7:'major 7',m7:'minor 7',dim:'diminished',dim7:'diminished 7',m7b5:'half diminished',sus2:'sus2',sus4:'sus4',aug:'augmented',6:'major 6',m6:'minor 6',9:'dominant 9',m9:'minor 9',add9:'add9',5:'power chord'};
 const P=(...pairs)=>pairs.map(([offset,q])=>({offset,q}));
@@ -25,6 +25,50 @@ bossa:{name:'Bossa nova',kick:[0,6,8,14],snare:[0,5,8,12],hat:[0,2,4,6,8,10,12,1
 folk:{name:'Acoustic folk',kick:[0,8],snare:[4,12],hat:[0,4,8,12],bass:[0,8],piano:[0,8],guitar:[0,2,4,6,8,10,12,14],swing:0,bassType:'bossa',guitarType:'arp'},
 ambient:{name:'Ambient ballad',kick:[0,8],snare:[12],hat:[4,12],bass:[0,8],piano:[0,4,8,12],guitar:[0,4,8,12],swing:0,bassType:'root',guitarType:'arp'}
 };
+// Session style presets reuse the existing arrangements and instrument play modes.
+ // A manual mixer choice always overrides the session's Auto setting.
+const genres={
+ rock:{name:'Rock',styles:{classic:{name:'Classic rock'},riff:{name:'Riff rock',auto:{guitar:'Riff',bass:'Octaves',drums:'Fills'}},half:{name:'Half-time rock',auto:{drums:'Half',bass:'Roots'}}}},
+ blues:{name:'Blues',styles:{shuffle:{name:'Shuffle'},piano:{name:'Piano blues',auto:{piano:'Comp',bass:'Walk'}},laidback:{name:'Laid-back blues',auto:{piano:'Ballad',drums:'Sparse'}}}},
+ jazz:{name:'Jazz',styles:{swing:{name:'Swing'},combo:{name:'Jazz combo',auto:{piano:'Comp',guitar:'Chops'}},ballad:{name:'Jazz ballad',auto:{piano:'Ballad',guitar:'Picking',drums:'Sparse'}}}},
+ pop:{name:'Pop',styles:{radio:{name:'Radio pop'},acoustic:{name:'Acoustic pop',auto:{guitar:'Picking',piano:'Arp',drums:'Sparse'}},groove:{name:'Pop groove',auto:{bass:'Groove',drums:'Busy'}}}},
+ funk:{name:'Funk',styles:{classic:{name:'Classic funk'},tight:{name:'Tight funk',auto:{guitar:'Chops',piano:'Comp',bass:'Groove'}},pocket:{name:'Pocket funk',auto:{drums:'Basic',bass:'Octaves'}}}},
+ soul:{name:'Soul / R&B',styles:{classic:{name:'Classic soul'},slow:{name:'Soul ballad',auto:{piano:'Ballad',drums:'Sparse'}},neo:{name:'Neo-soul feel',auto:{piano:'Comp',guitar:'Picking',bass:'Melodic'}}}},
+ reggae:{name:'Reggae',styles:{roots:{name:'Roots reggae'},sparse:{name:'Sparse reggae',auto:{bass:'Roots',drums:'Sparse'}},chops:{name:'Offbeat chops',auto:{guitar:'Chops',piano:'Comp'}}}},
+ bossa:{name:'Latin',styles:{bossa:{name:'Bossa nova'},acoustic:{name:'Acoustic bossa',auto:{guitar:'Picking',piano:'Arp'}},lounge:{name:'Bossa lounge',auto:{piano:'Ballad',drums:'Sparse'}}}},
+ folk:{name:'Folk',styles:{acoustic:{name:'Acoustic folk'},finger:{name:'Fingerstyle',auto:{guitar:'Picking',piano:'Arp'}},strum:{name:'Folk strum',auto:{guitar:'Strum',bass:'Roots'}}}},
+ ambient:{name:'Ambient',styles:{ballad:{name:'Ambient ballad'},piano:{name:'Piano-led',auto:{piano:'Ballad',guitar:'Picking'}},minimal:{name:'Minimal',auto:{piano:'Arp',bass:'Roots',drums:'Sparse'}}}}
+};
+const rememberedStyles={};
+function currentVariant(){return genres[state.genre].styles[state.variant]}
+function autoMode(k){const name=currentVariant().auto?.[k];return Math.max(0,playModes[k].findIndex(([short])=>short===name))}
+function effectiveMode(k){return state.tracks[k].playingStyle||autoMode(k)}
+function refreshAutoLabels(){
+ for(const k of Object.keys(state.tracks)){
+  const picker=$('playstyle-select-'+k),knob=$('playstyle-'+k);
+  if(!picker||!knob)continue;
+  const auto=autoMode(k),desc=auto?'Auto: '+playModes[k][auto][1]:'Auto: Follow session arrangement';
+  picker.options[0].title=desc;
+  if(!state.tracks[k].playingStyle){picker.title=desc;knob.setAttribute('aria-valuetext',desc)}
+ }
+}
+function selectVariant(id){
+ if(!Object.hasOwn(genres[state.genre].styles,id))return;
+ state.variant=id;rememberedStyles[state.genre]=id;state.style=state.genre;
+ $('style').value=id;refreshAutoLabels();
+}
+function displayGenre(id){
+ if(!Object.hasOwn(genres,id))return;
+ state.genre=id;$('genre').value=id;
+ const choices=genres[id].styles;
+ $('style').innerHTML=Object.entries(choices).map(([key,v])=>'<option value="'+key+'">'+v.name+'</option>').join('');
+ selectVariant(rememberedStyles[id]||Object.keys(choices)[0]);
+}
+function initGenreControls(){
+ $('genre').innerHTML=Object.entries(genres).map(([key,g])=>'<option value="'+key+'">'+g.name+'</option>').join('');
+ $('genre').onchange=e=>displayGenre(e.target.value);$('style').onchange=e=>selectVariant(e.target.value);
+ displayGenre(state.genre);
+}
 function noteName(n){let names=[1,3,5,8,10].includes(state.key)?flats:sharps;return names[pc(n)]}
 function chordName(c){return noteName(state.key+c.offset)+c.q}
 function roman(c){let name=['I','♭II','II','♭III','III','IV','♯IV','V','♭VI','VI','♭VII','VII'][pc(c.offset)];return c.q.startsWith('m')&&!c.q.startsWith('maj')||c.q.startsWith('dim')?name.toLowerCase()+(c.q.startsWith('dim')?'°':''):name}
@@ -34,16 +78,15 @@ function renderProgression(){ $('loopInfo').textContent=state.progression.length
 function renderGuide(i){const c=state.progression[i]||state.progression[0];if(!c)return;let scale=state.mode==='major'?[0,2,4,5,7,9,11]:[0,2,3,5,7,8,10];$('scaleName').textContent=noteName(state.key)+' '+(state.mode==='minor'?'natural minor':'major');$('scaleNotes').innerHTML=scale.map((n,i)=>'<span class="note '+(!i?'root':'')+'">'+noteName(state.key+n)+'</span>').join('');$('chordName').textContent=noteName(state.key+c.offset)+' '+qualityNames[c.q];$('tones').innerHTML=quality[c.q].map((n,i)=>'<span class="note '+(!i?'root':'')+'">'+noteName(state.key+c.offset+n)+'</span>').join('');$('now').textContent=chordName(c);}
 function parseProgression(s){let tokens=s.trim().split(/[\s,|–]+/).filter(Boolean);if(!tokens.length||tokens.length>32)throw Error('Enter 1–32 chord symbols.');return tokens.map(t=>{let m=t.match(/^([A-Ga-g])([#♯b♭]?)(.*)$/);if(!m)throw Error('Unrecognized chord: '+t);let base={C:0,D:2,E:4,F:5,G:7,A:9,B:11}[m[1].toUpperCase()]+(['#','♯'].includes(m[2])?1:['b','♭'].includes(m[2])?-1:0);let q=m[3];q=({min:'m',minor:'m',M:'',maj:'',M7:'maj7','Δ7':'maj7',min7:'m7','-7':'m7','ø':'m7b5','°':'dim'})[q]??q;if(!Object.hasOwn(quality,q))throw Error('Unsupported chord: '+t);return {offset:pc(base-state.key),q};});}
 $('key').innerHTML=notes.map((n,i)=>'<option value="'+i+'">'+n+'</option>').join('');
-$('style').innerHTML=Object.entries(styles).map(([k,v])=>'<option value="'+k+'">'+v.name+'</option>').join('');
-$('key').onchange=e=>{state.key=+e.target.value;renderProgression()};$('mode').onchange=e=>{state.mode=e.target.value;displayPresets();loadPreset()};$('style').onchange=e=>{state.style=e.target.value};$('preset').onchange=e=>{state.preset=e.target.value;loadPreset()};$('chordForm').onsubmit=e=>{e.preventDefault();try{state.progression=parseProgression($('custom').value);state.preset='custom';displayPresets();renderProgression();$('error').textContent='';}catch(e){$('error').textContent=e.message}};
+$('key').onchange=e=>{state.key=+e.target.value;renderProgression()};$('mode').onchange=e=>{state.mode=e.target.value;displayPresets();loadPreset()};$('preset').onchange=e=>{state.preset=e.target.value;loadPreset()};$('chordForm').onsubmit=e=>{e.preventDefault();try{state.progression=parseProgression($('custom').value);state.preset='custom';displayPresets();renderProgression();$('error').textContent='';}catch(e){$('error').textContent=e.message}};
 function tempo(n){state.bpm=Math.min(220,Math.max(40,Math.round(n)));$('bpm').value=state.bpm;$('bpmSelect').value=state.bpm;paintKnob($('bpm'))}
 $('bpmSelect').innerHTML=Array.from({length:181},(_,i)=>'<option value="'+(i+40)+'">'+(i+40)+' BPM</option>').join('');$('bpmSelect').onchange=e=>tempo(+e.target.value);$('bpm').oninput=e=>tempo(+e.target.value);tempo(state.bpm);
 let taps=[];$('tap').onclick=()=>{let t=performance.now();if(t-(taps.at(-1)||0)>2000)taps=[];taps.push(t);taps=taps.slice(-5);if(taps.length>1)tempo(60000*(taps.length-1)/(t-taps[0]));};
 const playModes={
- piano:[['Auto','Follow session genre'],['Chords','Block chords'],['Arp','Arpeggiated chords'],['Melody','Chord-aware improvised melody'],['Comp','Syncopated chord comping'],['Ballad','Left-hand bass and gentle broken chords']],
- guitar:[['Auto','Follow session genre'],['Strum','Rhythmic strumming'],['Picking','Fingerpicked chord tones'],['Chops','Short offbeat chord chops'],['Riff','Low chord-tone riffs'],['Lead','Chord-aware lead melody']],
- bass:[['Auto','Follow session genre'],['Roots','Root notes'],['Walk','Walking bass with approach notes'],['Groove','Syncopated groove'],['Octaves','Root and octave pattern'],['Melodic','Melodic chord-tone bass']],
- drums:[['Auto','Follow session genre'],['Basic','Straight backbeat'],['Busy','Sixteenth-note groove'],['Half','Half-time groove'],['Sparse','Sparse mellow beat'],['Fills','Genre rhythm with turnaround fills']]
+ piano:[['Auto','Follow session style'],['Chords','Block chords'],['Arp','Arpeggiated chords'],['Melody','Chord-aware improvised melody'],['Comp','Syncopated chord comping'],['Ballad','Left-hand bass and gentle broken chords']],
+ guitar:[['Auto','Follow session style'],['Strum','Rhythmic strumming'],['Picking','Fingerpicked chord tones'],['Chops','Short offbeat chord chops'],['Riff','Low chord-tone riffs'],['Lead','Chord-aware lead melody']],
+ bass:[['Auto','Follow session style'],['Roots','Root notes'],['Walk','Walking bass with approach notes'],['Groove','Syncopated groove'],['Octaves','Root and octave pattern'],['Melodic','Melodic chord-tone bass']],
+ drums:[['Auto','Follow session style'],['Basic','Straight backbeat'],['Busy','Sixteenth-note groove'],['Half','Half-time groove'],['Sparse','Sparse mellow beat'],['Fills','Genre rhythm with turnaround fills']]
 };
 const trackMeta={piano:['♫','Piano','Keys'],guitar:['♬','Guitar','Rhythm'],bass:['♩','Bass','Low end'],drums:['◉','Drums','Beat']};
 function paintKnob(input){const k=input.closest('.knob'); if(!k)return; const v=(Number(input.value)-Number(input.min))/(Number(input.max)-Number(input.min));k.style.setProperty('--angle',(v*270-135)+'deg');k.style.setProperty('--sweep',(v*270)+'deg')}
@@ -55,7 +98,7 @@ function tracks(){
   i=Math.max(0,Math.min(playModes[k].length-1,Math.round(i)));
   state.tracks[k].playingStyle=i;
   const knob=$('playstyle-'+k),picker=$('playstyle-select-'+k);
-  knob.value=i;knob.setAttribute('aria-valuetext',playModes[k][i][1]);picker.value=i;picker.title=playModes[k][i][1];paintKnob(knob)
+  knob.value=i;knob.setAttribute('aria-valuetext',playModes[k][i][1]);picker.value=i;picker.title=playModes[k][i][1];paintKnob(knob);refreshAutoLabels()
  }
  document.querySelectorAll('[data-playing-style]').forEach(el=>el.oninput=()=>changeStyle(el.dataset.playingStyle,+el.value));
  document.querySelectorAll('[data-style-select]').forEach(el=>el.onchange=()=>changeStyle(el.dataset.styleSelect,+el.value));
@@ -175,7 +218,7 @@ function playDrums(mode,s,t,bar,b,sub,v,st){
  if(patternHas(hs,s))noiseHit(t,s===14?.11:.06,(s%4===0?.10:s%2===0?.075:.042)*v,7500);
 }
 function schedule(s,t,bar){const st=styles[state.style],p=state.progression, c=p[bar%p.length],root=state.key+c.offset,ints=quality[c.q],b=60/state.bpm,sub=b/4;const vel=(s%4===0?1:.8)*(0.93+Math.random()*.13);const has=(a)=>a.includes(s);
- const pm=state.tracks.piano.playingStyle||0,gm=state.tracks.guitar.playingStyle||0,bm=state.tracks.bass.playingStyle||0,dm=state.tracks.drums.playingStyle||0;
+ const pm=effectiveMode('piano'),gm=effectiveMode('guitar'),bm=effectiveMode('bass'),dm=effectiveMode('drums');
  if(pm)playPiano(pm,s,t,bar,root,ints,b,sub,vel,st);
  if(gm)playGuitar(gm,s,t,bar,root,ints,b,sub,vel,st);
  if(bm)playBass(bm,s,t,bar,root,ints,b,sub,vel,st);
@@ -238,4 +281,4 @@ async function toggle(){
 }
 function stop(){generation++;starting=false;state.playing=false;pauseUnlock();clearInterval(timer);cancelAnimationFrame(animation);for(let n of activeNodes){try{n.stop()}catch{}}activeNodes.clear();visuals=[];currentBar=0;$('play').textContent='▶';$('play').setAttribute('aria-label','Play backing track');$('status').textContent='Ready to jam';document.querySelectorAll('.beat,.chord').forEach(el=>el.classList.remove('on','active'));renderGuide(0);drawMeters()}
 $('play').onclick=toggle;document.addEventListener('visibilitychange',()=>{if(document.hidden){if(state.playing||starting)stop();if(testing)stopTest()}});
-displayPresets();loadPreset();tracks();
+displayPresets();loadPreset();tracks();initGenreControls();

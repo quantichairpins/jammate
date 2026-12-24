@@ -38,3 +38,7 @@ button,input,select{font:inherit;color:inherit}button,select{cursor:pointer}butt
 @media(min-width:800px) and (min-height:650px){.play-area .style-knob{--size:48px}.master-channel .master-meter-area{margin-top:110px}.fader-area,.master-meter-area{height:230px}}
 @media(max-width:630px) and (orientation:portrait){.play-area{gap:3px}.play-area label{font-size:9px}.play-area .style-knob{--size:37px}.style-select{font-size:10px;padding:4px 12px 4px 1px;background-position:calc(100% - 7px) center,calc(100% - 3px) center;min-height:22px}.master-channel .master-meter-area{margin-top:81px}.fader-area,.master-meter-area{height:140px}}
 @media(orientation:landscape) and (max-height:560px){.play-area{gap:2px}.play-area label{font-size:9px}.play-area .style-knob{--size:32px}.style-select{font-size:10px;padding:3px 13px 3px 2px;min-height:20px}.track .pan-area .knob{--size:32px}.master-channel .master-meter-area{margin-top:75px}.fader-area,.master-meter-area{height:82px}.track{gap:4px}.mixer-title{margin-bottom:4px}}
+
+/* Genre and style share the same compact row as the key controls. */
+.genre-style{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:8px}.genre-style>div{min-width:0}
+@media(orientation:landscape) and (max-height:560px){.genre-style{gap:5px}}
