@@ -4,14 +4,15 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#181b1e"><title>JamMate — Mixing console</title>
 <meta name="description" content="Create custom backing tracks and jam with a virtual band.">
-<link rel="stylesheet" href="console.css?v=7">
+<link rel="stylesheet" href="console.css?v=15">
 </head>
 <body><main class="console">
 <header class="console-head">
   <div class="brand"><span class="brandmark" aria-hidden="true"><i></i><i></i><i></i><i></i></span><h1>JAM<span>MATE</span></h1></div>
   <div class="transport">
     <button id="play" class="play" aria-label="Play backing track">▶</button>
-    <div class="transport-info"><div id="status">Ready to jam</div><div class="beatrow" aria-label="Beat indicator"><div class="beat"></div><div class="beat"></div><div class="beat"></div><div class="beat"></div></div></div>
+    <div class="transport-info"><div id="status">Ready to jam</div><div class="beatrow" id="beats" aria-label="Beat indicator"></div></div>
+    <button type="button" class="settings-gear" id="openSettings" aria-label="Settings" aria-haspopup="dialog" aria-controls="settingsDialog" title="Settings"><span aria-hidden="true">⚙</span></button>
   </div>
 </header>
 <div class="workbench">
@@ -19,9 +20,9 @@
     <section class="panel session">
       <div class="panel-title"><h2>Session</h2><button class="tap" id="tap">Tap tempo</button></div>
       <div class="session-controls">
-        <div class="tempo-control"><label for="bpm">Tempo</label><div class="knob" data-knob style="--angle:-45deg;--sweep:90deg"><div class="knob-dial"><span></span></div><input id="bpm" type="range" min="40" max="220" value="100" aria-label="Tempo dial"></div><select id="bpmSelect" aria-label="Tempo BPM"></select></div>
+        <div class="tempo-control"><label for="bpm" id="tempoLabel">Tempo</label><div class="knob" data-knob style="--angle:-45deg;--sweep:90deg"><div class="knob-dial"><span></span></div><input id="bpm" type="range" min="40" max="220" value="100" aria-label="Tempo dial"></div><select id="bpmSelect" aria-label="Tempo BPM"></select></div>
         <div class="pickers">
-          <div class="key-mode"><div><label for="key">Key</label><select id="key"></select></div><div><label for="mode">Tonality</label><select id="mode"><option value="major">Major</option><option value="minor">Minor</option></select></div></div>
+          <div class="key-mode meter-row"><div><label for="key">Key</label><select id="key"></select></div><div><label for="mode">Tonality</label><select id="mode"><option value="major">Major</option><option value="minor">Minor</option></select></div><div><label for="meter">Meter</label><select id="meter" aria-label="Time signature"></select></div></div>
           <div class="genre-style"><div><label for="genre">Genre</label><select id="genre"></select></div><div><label for="style">Style</label><select id="style"></select></div></div>
         </div>
       </div>
@@ -30,16 +31,16 @@
       <div class="panel-title"><h2>Progression</h2><span id="loopInfo">4 bars · 4/4 · loop</span></div>
       <select id="preset" aria-label="Chord progression preset"></select>
       <div class="chords" id="chords"></div>
-      <form class="custom" id="chordForm"><input type="text" id="custom" placeholder="C Am F G" aria-label="Custom chord progression" autocomplete="off" spellcheck="false"><button id="apply" type="submit">Apply</button></form><div class="error" id="error" role="status"></div>
+      <form class="custom" id="chordForm"><input type="text" id="custom" placeholder="C Am F G" aria-label="Custom chord progression" autocomplete="off" spellcheck="false"><button id="apply" type="submit">Apply</button></form><div class="error" id="error" role="status"></div><div class="progression-tools"><button class="tap discovery-action" id="openDiscovery" type="button" aria-haspopup="dialog">✧ Discovery</button><button class="tap" id="openFavorites" type="button" aria-haspopup="dialog">☆ Favorites</button></div>
     </section>
     <section class="panel guide">
-      <div class="panel-title"><h2>Improvisation</h2><span id="scaleName">C major</span></div>
+      <div class="panel-title"><h2>Improvisation</h2><button class="tap guide-toggle" id="chordGuideToggle" type="button" aria-pressed="false" aria-controls="chordPopup">Chord guide</button></div><span class="scale-label" id="scaleName">C major</span>
       <div class="notes" id="scaleNotes"></div>
       <div class="guide-current"><span id="chordName">C major</span><div class="notes" id="tones"></div></div>
     </section>
   </div>
   <section class="panel mixer">
-    <div class="panel-title mixer-title"><h2>Mixer</h2><button id="soundTest" class="tap sound-test" type="button">Test sound</button><div class="lcd"><span>CHORD</span><strong id="now">C</strong></div></div>
+    <div class="panel-title mixer-title"><h2>Mixer</h2><div class="lcd"><span>CHORD</span><strong id="now">C</strong></div></div>
     <div class="mixer-body">
       <div class="tracks" id="tracks"></div>
       <div class="track master-channel">
@@ -51,4 +52,50 @@
     </div>
   </section>
 </div>
-</main><script src="samples/banks.js?v=5"></script><script src="app.js?v=7"></script></body></html>
+</main>
+<aside id="chordPopup" class="chord-popup" hidden role="dialog" aria-modal="true" aria-label="Chord guide">
+  <div class="popup-head"><div><h2>Chord guide</h2><span id="guidePosition" class="guide-subtitle"></span></div><div class="popup-actions"><button type="button" class="settings-gear" id="guideSettings" aria-label="Settings" aria-haspopup="dialog" aria-controls="settingsDialog" title="Settings"><span aria-hidden="true">⚙</span></button><button type="button" class="tap guide-play" id="guidePlay" aria-label="Play backing track">▶ Play</button><button type="button" class="tap popup-close" id="chordGuideClose" aria-label="Close chord guide">✕</button></div></div>
+  <div class="popup-controls"><div><label for="guideInstrument">Your instrument</label><select id="guideInstrument"><option value="guitar">Guitar</option><option value="piano">Piano</option></select></div><div><label for="guideVoicing">Voicings</label><select id="guideVoicing"><option value="basic">Standard shapes</option><option value="smooth">Smooth transitions</option></select></div></div>
+  <div class="guide-nav"><button type="button" class="tap" id="guidePrev" aria-label="Previous chord">‹</button><span id="guideMethod"></span><button type="button" class="tap" id="guideNext" aria-label="Next chord">›</button></div>
+  <div class="guide-diagrams" id="guideDiagrams"></div>
+</aside>
+<dialog id="settingsDialog" class="settings-dialog" aria-labelledby="settingsTitle">
+  <div class="settings-head"><h2 id="settingsTitle">Settings</h2><button class="settings-gear settings-close" type="button" id="closeSettings" aria-label="Close settings" autofocus>✕</button></div>
+  <section class="settings-section" aria-labelledby="playbackHeading">
+    <h3 id="playbackHeading">Playback</h3>
+    <label class="settings-row" for="backgroundPlayback"><span><strong>Background playback</strong><small>Continue playing when the phone locks or you switch apps.</small></span><input type="checkbox" id="backgroundPlayback" role="switch" checked></label>
+    <label class="settings-row" for="keepAwake"><span><strong>Keep screen awake</strong><small id="awakeDescription">Prevent auto-lock while playing.</small></span><input type="checkbox" id="keepAwake" role="switch"></label>
+    <div class="settings-row"><span><strong>Lock-screen controls</strong><small id="mediaControlsInfo">Play and pause from system media controls.</small></span><span class="settings-tag" id="mediaControlsStatus"></span></div>
+  </section>
+  <section class="settings-section" aria-labelledby="diagnosticsHeading">
+    <h3 id="diagnosticsHeading">Audio diagnostics</h3>
+    <div class="settings-row"><span><strong>Sound check</strong><small id="settingsSoundStatus" role="status">Check that audio output is working.</small></span><button id="soundTest" class="tap" type="button">Test sound</button></div>
+  </section>
+  <footer class="settings-about"><span>JamMate</span><span>Version <strong>0.14.0</strong></span></footer>
+</dialog>
+<dialog id="discoveryDialog" class="discovery-dialog" aria-labelledby="discoveryTitle">
+ <div class="discovery-head"><div><h2 id="discoveryTitle">Discovery</h2><p id="discoveryKey"></p></div><button class="settings-gear settings-close" type="button" id="closeDiscovery" aria-label="Close Discovery">✕</button></div>
+ <div class="discovery-body">
+  <section id="discoveryEditor">
+   <div class="discovery-toolbar"><label for="complexity">Harmonic complexity</label><select id="complexity"><option value="simple">Simple · Diatonic</option><option value="colorful">Colorful · Sevenths &amp; color</option><option value="adventurous">Adventurous · Borrowed &amp; secondary</option><option value="dark">Dark harmony · Minor tension</option><option value="sophisticated">Sophisticated · Jazz extensions</option></select></div>
+   <section class="progression-suggest">
+    <div class="suggest-heading"><div><h3>Full progression</h3><p>Explore complete loops in this key.</p></div><button class="tap suggest-full" id="suggestProgression" type="button">Suggest progression</button></div>
+    <div class="suggest-options"><label for="suggestBars">Loop length<select id="suggestBars"><option value="original">Original length</option><option value="4" selected>4 bars</option><option value="8">8 bars</option><option value="12">12 bars</option><option value="16">16 bars</option><option value="24">24 bars</option><option value="32">32 bars</option></select></label><label class="suggest-start"><input type="checkbox" id="varyStart" checked><span>Vary starting bar</span></label></div>
+    <div id="fullSuggestion" hidden class="full-suggestion" aria-live="polite">
+     <div class="suggest-meta"><strong id="suggestName"></strong><span id="suggestSource"></span></div><div id="suggestPreview" class="suggest-preview"></div><p id="suggestNotice"></p>
+     <div class="suggest-actions"><button class="tap" id="editSuggestion" type="button">Edit chords</button><button class="tap suggest-use" id="playSuggestion" type="button">Use &amp; play</button></div>
+    </div>
+   </section>
+   <div id="discoveryPalette" class="discovery-palette"></div>
+   <div class="discovery-detail" id="discoveryDetail" aria-live="polite"></div>
+   <div class="discovery-edit"><h3>Build your progression</h3><div id="discoveryDraft" class="discovery-draft"></div><div class="variation-tools"><button class="tap" id="suggestChord" type="button">Suggest variation</button><p id="variationHint" role="status">Select a bar and explore a harmonic alternative.</p></div><div class="discovery-edit-actions"><button class="tap" id="replaceBar" type="button">Replace bar</button><button class="tap" id="appendBar" type="button">Add bar</button><button class="tap" id="removeBar" type="button">Remove bar</button><button class="tap" id="resetDraft" type="button">Reset</button></div><p class="discovery-status" id="discoveryStatus" role="status"></p></div>
+   <button class="discovery-primary" id="applyDiscovery" type="button">Use progression</button>
+  </section>
+  <section id="favoritesEditor" hidden>
+   <form id="favoriteForm" class="favorite-form"><label for="favoriteName">Save current progression</label><div><input type="text" id="favoriteName" placeholder="Name your progression" maxlength="60" required><button class="tap" type="submit">Save</button></div><p id="favoriteCurrent"></p></form>
+   <div id="favoriteList" class="favorite-list"></div><p id="favoriteStatus" class="discovery-status" role="status"></p>
+   <p class="favorite-note">Favorites are stored on this device. Loading a favorite retains the selected key and restores its saved tonality.</p>
+  </section>
+ </div>
+</dialog>
+<script src="samples/banks.js?v=5"></script><script src="chord-guide.js?v=5"></script><script src="app.js?v=12"></script><script src="discovery.js?v=3"></script></body></html>
