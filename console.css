@@ -247,3 +247,24 @@ body.guide-open{overflow:hidden}
 .variation-tools{margin:10px 0;display:flex;align-items:center;gap:10px;padding:10px;background:#1b2b27;border:1px solid #405e55;border-radius:6px}.variation-tools button{flex:none;white-space:nowrap;color:var(--teal)}.variation-tools p{font-size:13px;color:#bbd7ce;line-height:1.4}
 .discovery-toolbar{grid-template-columns:1fr 2fr}
 @media(max-width:480px){.discovery-toolbar{grid-template-columns:1fr}.discovery-toolbar label{grid-column:auto}.variation-tools{align-items:flex-start;flex-direction:column;gap:8px}.variation-tools button{width:100%}.suggest-options{align-items:flex-start;flex-direction:column;gap:9px}.suggest-options>label{width:100%}.suggest-options .suggest-start{justify-content:flex-start;min-height:25px}}
+
+/* Named session snapshots */
+.session-actions{display:flex;align-items:center;gap:6px}
+.session-presets-button{color:var(--teal);border-color:#4e776d}
+.sessions-dialog{width:min(600px,calc(100% - 24px))}
+.sessions-dialog .settings-head{gap:12px;position:sticky;top:0;background:#24282c;z-index:2}
+.sessions-subtitle{font-size:13px;color:var(--muted);margin-top:5px}
+.sessions-body{padding:16px 20px 20px;display:grid;gap:16px}
+.sessions-body h3{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--teal);margin:0 0 8px}
+.session-current{background:#182421;border:1px solid #45685e;border-radius:9px;padding:14px}
+#sessionSummary strong{font-size:14px;line-height:1.45;display:block}
+.session-chords{color:var(--teal);font-size:14px;line-height:1.45;overflow-wrap:anywhere;margin-top:5px}
+#sessionForm{margin-top:14px}.session-form-row{display:flex;gap:7px}.session-form-row button{padding:8px 15px;flex:none}.session-save,.session-load{background:#76bdab;color:#142e28;border-color:#a2daca}
+.session-list-head{display:flex;justify-content:space-between;align-items:center;gap:8px}.session-list-head span{font-size:12px;color:var(--muted)}
+#sessionList{display:grid;gap:8px}.session-empty{font-size:14px;color:var(--muted);padding:12px 0}
+.session-entry{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;background:#181b1e;border:1px solid var(--line);border-radius:8px;padding:12px}
+.session-info{min-width:0;flex:1;overflow-wrap:anywhere}.session-name{display:block;font-size:16px}.session-detail{font-size:13px;color:var(--muted);line-height:1.4;margin-top:5px}
+.session-entry-actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:5px;flex:none}.session-delete{color:#e1aca5}
+.session-transfer{border-top:1px solid var(--line);padding-top:14px}.session-transfer p{font-size:13px;color:var(--muted);line-height:1.45;margin-bottom:10px}.session-transfer-actions{display:flex;gap:7px}.session-transfer-actions button{flex:1;padding:9px}
+.session-message{font-size:13px;line-height:1.45;min-height:18px;color:var(--teal)}.session-message.error-message{color:#ffaea0}
+@media(max-width:480px){.sessions-body{padding:12px;gap:13px}.session-entry{flex-direction:column}.session-entry-actions{width:100%;justify-content:flex-start}.session-entry-actions button{flex:1}.session-current{padding:12px}}
