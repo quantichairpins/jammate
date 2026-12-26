@@ -12,6 +12,55 @@ const presets={
 major:{pop:['Pop · I–V–vi–IV',P([0,''],[7,''],[9,'m'],[5,''])],classic:['Classic · I–vi–IV–V',P([0,''],[9,'m'],[5,''],[7,''])],jazz:['Jazz · ii–V–I',P([2,'m7'],[7,'7'],[0,'maj7'],[0,'maj7'])],blues:['12-bar blues',P([0,'7'],[0,'7'],[0,'7'],[0,'7'],[5,'7'],[5,'7'],[0,'7'],[0,'7'],[7,'7'],[5,'7'],[0,'7'],[7,'7'])],funk:['Funk vamp · I7–IV7',P([0,'7'],[0,'7'],[5,'7'],[5,'7'])],folk:['Folk · I–IV–I–V',P([0,''],[5,''],[0,''],[7,''])]},
 minor:{pop:['Minor pop · i–VI–III–VII',P([0,'m'],[8,''],[3,''],[10,''])],classic:['Minor · i–iv–VII–i',P([0,'m'],[5,'m'],[10,''],[0,'m'])],jazz:['Minor jazz · iiø–V–i',P([2,'m7b5'],[7,'7'],[0,'m7'],[0,'m7'])],blues:['12-bar minor blues',P([0,'m7'],[0,'m7'],[0,'m7'],[0,'m7'],[5,'m7'],[5,'m7'],[0,'m7'],[0,'m7'],[7,'7'],[5,'m7'],[0,'m7'],[7,'7'])],funk:['Minor funk · i7–iv7',P([0,'m7'],[0,'m7'],[5,'m7'],[5,'m7'])],folk:['Minor folk · i–VII–VI–VII',P([0,'m'],[10,''],[8,''],[10,''])]}
 };
+// Genre recommendations share stable preset IDs across tonalities.
+// Ordinary harmonic exercises, not song-specific arrangements. Each array entry is one bar.
+const extraPresets={
+ rockAnthem:[['Anthem · I–IV–vi–V',P([0,''],[5,''],[9,'m'],[7,''])],['Minor anthem · i–VI–iv–V',P([0,'m'],[8,''],[5,'m'],[7,''])]],
+ rockModal:[['Modal rock · I–♭VII–IV–I',P([0,''],[10,''],[5,''],[0,''])],['Minor modal · i–♭VII–iv–i',P([0,'m'],[10,''],[5,'m'],[0,'m'])]],
+ rockPower:[['Power chords · I5–♭III5–IV5–♭VII5',P([0,'5'],[3,'5'],[5,'5'],[10,'5'])],['Minor power chords · i5–♭VI5–♭VII5–iv5',P([0,'5'],[8,'5'],[10,'5'],[5,'5'])]],
+ rockDark:[['Borrowed minor · I–IV–iv–I',P([0,''],[5,''],[5,'m'],[0,''])],['Dark descent · i–♭VII–♭VI–V',P([0,'m'],[10,''],[8,''],[7,''])]],
+ bluesQuick:[['Quick-change 12-bar blues',P([0,'7'],[5,'7'],[0,'7'],[0,'7'],[5,'7'],[5,'7'],[0,'7'],[0,'7'],[7,'7'],[5,'7'],[0,'7'],[7,'7'])],['Quick-change minor blues',P([0,'m7'],[5,'m7'],[0,'m7'],[0,'m7'],[5,'m7'],[5,'m7'],[0,'m7'],[0,'m7'],[7,'7'],[5,'m7'],[0,'m7'],[7,'7'])]],
+ bluesEight:[['8-bar blues',P([0,'7'],[7,'7'],[5,'7'],[5,'7'],[0,'7'],[7,'7'],[0,'7'],[7,'7'])],['8-bar minor blues',P([0,'m7'],[7,'7'],[5,'m7'],[5,'m7'],[0,'m7'],[7,'7'],[0,'m7'],[7,'7'])]],
+ bluesJazz:[['Jazz-blues · 12 bars',P([0,'7'],[5,'7'],[0,'7'],[0,'7'],[5,'7'],[6,'dim7'],[0,'7'],[9,'7'],[2,'m7'],[7,'7'],[0,'7'],[7,'7'])],['Minor jazz-blues · 12 bars',P([0,'m7'],[5,'m7'],[0,'m7'],[0,'m7'],[5,'m7'],[6,'dim7'],[0,'m7'],[8,'7'],[2,'m7b5'],[7,'7b9'],[0,'m7'],[7,'7'])]],
+ jazzTurn:[['Turnaround · Imaj7–vi7–ii7–V7',P([0,'maj7'],[9,'m7'],[2,'m7'],[7,'7'])],['Minor turnaround · im7–♭VImaj7–iiø7–V7',P([0,'m7'],[8,'maj7'],[2,'m7b5'],[7,'7'])]],
+ jazzCircle:[['Circle of fifths · 8 bars',P([4,'m7'],[9,'7'],[2,'m7'],[7,'7'],[0,'maj7'],[5,'maj7'],[2,'m7'],[7,'7'])],['Minor circle · 8 bars',P([3,'maj7'],[8,'maj7'],[2,'m7b5'],[7,'7'],[0,'m7'],[5,'m7'],[2,'m7b5'],[7,'7'])]],
+ jazzAltered:[['Altered turnaround · Imaj7–VI7–ii7–V7♭9',P([0,'maj7'],[9,'7'],[2,'m7'],[7,'7b9'])],['Altered minor cadence · im9–ivm7–iiø7–V7♭9',P([0,'m9'],[5,'m7'],[2,'m7b5'],[7,'7b9'])]],
+ jazzModal:[['Modal color · Imaj9–IIIm7–IVmaj9–iisus4',P([0,'maj9'],[4,'m7'],[5,'maj9'],[2,'sus4'])],['Dorian color · im7–IV7–im7–♭VIImaj7',P([0,'m7'],[5,'7'],[0,'m7'],[10,'maj7'])]],
+ popLift:[['Lift · IV–I–V–vi',P([5,''],[0,''],[7,''],[9,'m'])],['Minor lift · ♭VI–i–♭VII–iv',P([8,''],[0,'m'],[10,''],[5,'m'])]],
+ popCycle:[['Open chorus · vi–IV–I–V',P([9,'m'],[5,''],[0,''],[7,''])],['Minor chorus · i–iv–♭VI–♭VII',P([0,'m'],[5,'m'],[8,''],[10,''])]],
+ popBallad:[['Ballad · I–iii–IV–V',P([0,''],[4,'m'],[5,''],[7,''])],['Minor ballad · i–♭III–iv–V',P([0,'m'],[3,''],[5,'m'],[7,''])]],
+ funkOne:[['One-chord pocket · I9',P([0,'9'],[0,'9'],[0,'9'],[0,'9'])],['One-chord pocket · im9',P([0,'m9'],[0,'m9'],[0,'m9'],[0,'m9'])]],
+ funkDorian:[['Groove · I7–♭VII7',P([0,'7'],[0,'7'],[10,'7'],[10,'7'])],['Dorian vamp · im7–IV9',P([0,'m7'],[0,'m7'],[5,'9'],[5,'9'])]],
+ funkSync:[['Dominant groove · I9–IV9–I9–V9',P([0,'9'],[5,'9'],[0,'9'],[7,'9'])],['Minor groove · im7–♭VII7–ivm7–V7',P([0,'m7'],[10,'7'],[5,'m7'],[7,'7'])]],
+ soulWarm:[['Warm sevenths · Imaj7–iii7–vi7–IVmaj7',P([0,'maj7'],[4,'m7'],[9,'m7'],[5,'maj7'])],['Warm minor · im7–♭IIImaj7–♭VImaj7–ivm7',P([0,'m7'],[3,'maj7'],[8,'maj7'],[5,'m7'])]],
+ soulGospel:[['Gospel color · I–IV–iv–Imaj7',P([0,''],[5,''],[5,'m'],[0,'maj7'])],['Minor soul cadence · im7–ivm7–♭VImaj7–V7',P([0,'m7'],[5,'m7'],[8,'maj7'],[7,'7'])]],
+ soulNeo:[['Neo-soul · Imaj9–vi9–ii9–V9',P([0,'maj9'],[9,'m9'],[2,'m9'],[7,'9'])],['Minor neo-soul · im9–♭VImaj9–ivm9–V7♯9',P([0,'m9'],[8,'maj9'],[5,'m9'],[7,'7#9'])]],
+ reggaeTwo:[['Two-chord skank · I–IV',P([0,''],[0,''],[5,''],[5,''])],['Minor skank · i–♭VII',P([0,'m'],[0,'m'],[10,''],[10,''])]],
+ reggaeRoots:[['Roots · I–♭VII–IV–I',P([0,''],[10,''],[5,''],[0,''])],['Minor roots · i–iv–♭VII–i',P([0,'m'],[5,'m'],[10,''],[0,'m'])]],
+ reggaeDub:[['Dub · I–vi–IV–V',P([0,''],[9,'m'],[5,''],[7,''])],['Minor dub · i–♭VI–♭VII–i',P([0,'m'],[8,''],[10,''],[0,'m'])]],
+ latinBossa:[['Bossa · Imaj7–VI7–ii7–V7',P([0,'maj7'],[9,'7'],[2,'m7'],[7,'7'])],['Bossa minor · im6–♭VImaj7–iiø7–V7',P([0,'m6'],[8,'maj7'],[2,'m7b5'],[7,'7'])]],
+ latinMontuno:[['Montuno · I–IV–V–IV',P([0,''],[5,''],[7,''],[5,''])],['Minor montuno · i–iv–V–iv',P([0,'m'],[5,'m'],[7,''],[5,'m'])]],
+ latinBolero:[['Bolero · Imaj7–iii7–ii7–V7',P([0,'maj7'],[4,'m7'],[2,'m7'],[7,'7'])],['Minor bolero · im–♭VI–iiø7–V7',P([0,'m'],[8,''],[2,'m7b5'],[7,'7'])]],
+ folkWaltz:[['Waltz harmony · I–I–IV–V',P([0,''],[0,''],[5,''],[7,''])],['Minor waltz harmony · i–i–iv–V',P([0,'m'],[0,'m'],[5,'m'],[7,''])]],
+ folkModal:[['Modal folk · I–♭VII–IV–I',P([0,''],[10,''],[5,''],[0,''])],['Modal minor · i–♭III–♭VII–i',P([0,'m'],[3,''],[10,''],[0,'m'])]],
+ folkLong:[['Storyteller · 8 bars',P([0,''],[5,''],[0,''],[7,''],[9,'m'],[5,''],[7,''],[0,''])],['Minor storyteller · 8 bars',P([0,'m'],[3,''],[5,'m'],[7,''],[8,''],[5,'m'],[7,''],[0,'m'])]],
+ ambientFloat:[['Floating · Iadd9–IVmaj7–vi7–Vsus4',P([0,'add9'],[5,'maj7'],[9,'m7'],[7,'sus4'])],['Minor floating · im9–♭VImaj7–ivm7–♭VIIsus4',P([0,'m9'],[8,'maj7'],[5,'m7'],[10,'sus4'])]],
+ ambientDrone:[['Drone · Isus2–Iadd9–IVsus2–I',P([0,'sus2'],[0,'add9'],[5,'sus2'],[0,''])],['Minor drone · isus2–im9–♭VIsus2–im',P([0,'sus2'],[0,'m9'],[8,'sus2'],[0,'m'])]],
+ ambientSlow:[['Slow drift · 8 bars',P([0,'maj9'],[0,'maj9'],[5,'maj7'],[5,'maj7'],[9,'m9'],[9,'m9'],[2,'m7'],[2,'m7'])],['Minor drift · 8 bars',P([0,'m9'],[0,'m9'],[8,'maj9'],[8,'maj9'],[3,'maj7'],[3,'maj7'],[5,'m7'],[5,'m7'])]]
+};
+for(const [id,[major,minor]] of Object.entries(extraPresets)){presets.major[id]=major;presets.minor[id]=minor}
+const genrePresets={
+ rock:['rockAnthem','rockModal','rockPower','rockDark','pop','classic'],
+ blues:['blues','bluesQuick','bluesEight','bluesJazz','funk'],
+ jazz:['jazz','jazzTurn','jazzCircle','jazzAltered','jazzModal','bluesJazz'],
+ pop:['pop','classic','popLift','popCycle','popBallad','rockAnthem'],
+ funk:['funk','funkOne','funkDorian','funkSync','jazzModal'],
+ soul:['soulWarm','soulGospel','soulNeo','jazzTurn','classic'],
+ reggae:['reggaeTwo','reggaeRoots','reggaeDub','folk','popLift'],
+ bossa:['latinBossa','latinMontuno','latinBolero','jazz','jazzTurn'],
+ folk:['folk','folkWaltz','folkModal','folkLong','classic'],
+ ambient:['ambientFloat','ambientDrone','ambientSlow','jazzModal','popBallad']
+};
 // patterns in sixteenth notes; swing delays odd eighth subdivisions
 const styles={
 rock:{name:'Rock',kick:[0,6,8,10],snare:[4,12],hat:[0,2,4,6,8,10,12,14],bass:[0,2,4,6,8,10,12,14],piano:[0,8],guitar:[0,2,4,6,8,10,12,14],swing:0,bassType:'root',guitarType:'strum'},
@@ -63,6 +112,7 @@ function displayGenre(id){
  const choices=genres[id].styles;
  $('style').innerHTML=Object.entries(choices).map(([key,v])=>'<option value="'+key+'">'+v.name+'</option>').join('');
  selectVariant(rememberedStyles[id]||Object.keys(choices)[0]);
+ displayPresets();
 }
 function initGenreControls(){
  $('genre').innerHTML=Object.entries(genres).map(([key,g])=>'<option value="'+key+'">'+g.name+'</option>').join('');
@@ -80,13 +130,20 @@ function chordName(c){
  return noteName(state.key+c.offset)+c.q
 }
 function roman(c){if(c.functionLabel)return c.functionLabel;let name=['I','♭II','II','♭III','III','IV','♯IV','V','♭VI','VI','♭VII','VII'][pc(c.offset)];return c.q.startsWith('m')&&!c.q.startsWith('maj')||c.q.startsWith('dim')?name.toLowerCase()+(c.q.startsWith('dim')?'°':''):name}
-function displayPresets(){ $('preset').innerHTML=Object.entries(presets[state.mode]).map(([k,v])=>'<option value="'+k+'">'+v[0]+'</option>').join('')+'<option value="custom">Custom progression</option>'; $('preset').value=state.preset;}
+function displayPresets(){
+ const library=presets[state.mode],ids=genrePresets[state.genre],option=id=>'<option value="'+id+'">'+library[id][0]+'</option>';
+ // Keep an already loaded cross-genre preset visible, without recommending it.
+ const current=state.preset!=='custom'&&Object.hasOwn(library,state.preset)&&!ids.includes(state.preset)
+  ?'<optgroup label="Current progression (other genre)">'+option(state.preset)+'</optgroup>':'';
+ $('preset').innerHTML=current+'<optgroup label="'+genres[state.genre].name+' progressions">'+ids.map(option).join('')+'</optgroup><option value="custom">Custom progression</option>';
+ $('preset').value=state.preset;
+}
 function loadPreset(){if(state.preset!=='custom')state.progression=presets[state.mode][state.preset][1].map(x=>({...x}));renderProgression();}
 function renderProgression(){ $('loopInfo').textContent=state.progression.length+' bars · '+state.meter+' · loop'; $('chords').innerHTML=state.progression.map((c,i)=>'<div class="chord" data-index="'+i+'"><div class="bar">Bar '+(i+1)+'</div><strong>'+chordName(c)+'</strong><div class="roman">'+roman(c)+'</div></div>').join('');$('custom').value=state.progression.map(chordName).join(' ');renderGuide(state.playing?currentBar%state.progression.length:0);}
 function renderGuide(i){const c=state.progression[i]||state.progression[0];if(!c)return;let scale=state.mode==='major'?[0,2,4,5,7,9,11]:[0,2,3,5,7,8,10];$('scaleName').textContent=noteName(state.key)+' '+(state.mode==='minor'?'natural minor':'major');$('scaleNotes').innerHTML=scale.map((n,i)=>'<span class="note '+(!i?'root':'')+'">'+noteName(state.key+n)+'</span>').join('');$('chordName').textContent=chordName(c)+' · '+qualityNames[c.q];$('tones').innerHTML=quality[c.q].map((n,i)=>'<span class="note '+(!i?'root':'')+'">'+noteName(state.key+c.offset+n)+'</span>').join('');$('now').textContent=chordName(c);updateChordPopup(i);}
 function parseProgression(s){let tokens=s.trim().split(/[\s,|–]+/).filter(Boolean);if(!tokens.length||tokens.length>32)throw Error('Enter 1–32 chord symbols.');return tokens.map(t=>{let m=t.match(/^([A-Ga-g])([#♯b♭]{0,2})(.*)$/);if(!m)throw Error('Unrecognized chord: '+t);let base={C:0,D:2,E:4,F:5,G:7,A:9,B:11}[m[1].toUpperCase()]+Array.from(m[2]).reduce((n,a)=>n+(['#','♯'].includes(a)?1:-1),0);let q=m[3];q=({min:'m',minor:'m',M:'',maj:'',M7:'maj7','Δ7':'maj7',min7:'m7','-7':'m7','ø':'m7b5','°':'dim'})[q]??q;if(!Object.hasOwn(quality,q))throw Error('Unsupported chord: '+t);return {offset:pc(base-state.key),q};});}
 $('key').innerHTML=notes.map((n,i)=>'<option value="'+i+'">'+n+'</option>').join('');
-$('key').onchange=e=>{state.key=+e.target.value;renderProgression()};$('mode').onchange=e=>{state.mode=e.target.value;displayPresets();loadPreset()};$('preset').onchange=e=>{state.preset=e.target.value;loadPreset()};$('chordForm').onsubmit=e=>{e.preventDefault();try{state.progression=parseProgression($('custom').value);state.preset='custom';displayPresets();renderProgression();$('error').textContent='';}catch(e){$('error').textContent=e.message}};
+$('key').onchange=e=>{state.key=+e.target.value;renderProgression()};$('mode').onchange=e=>{state.mode=e.target.value;displayPresets();loadPreset()};$('preset').onchange=e=>{state.preset=e.target.value;displayPresets();loadPreset()};$('chordForm').onsubmit=e=>{e.preventDefault();try{state.progression=parseProgression($('custom').value);state.preset='custom';displayPresets();renderProgression();$('error').textContent='';}catch(e){$('error').textContent=e.message}};
 function tempo(n){state.bpm=Math.min(220,Math.max(40,Math.round(n)));$('bpm').value=state.bpm;$('bpmSelect').value=state.bpm;paintKnob($('bpm'))}
 $('bpmSelect').innerHTML=Array.from({length:181},(_,i)=>'<option value="'+(i+40)+'">'+(i+40)+' BPM</option>').join('');$('bpmSelect').onchange=e=>tempo(+e.target.value);$('bpm').oninput=e=>tempo(+e.target.value);tempo(state.bpm);
 let taps=[];$('tap').onclick=()=>{let t=performance.now();if(t-(taps.at(-1)||0)>2000)taps=[];taps.push(t);taps=taps.slice(-5);if(taps.length>1)tempo(60000*(taps.length-1)/(t-taps[0]));};
